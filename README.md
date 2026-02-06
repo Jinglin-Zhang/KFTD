@@ -28,6 +28,55 @@ kftd_env\Scripts\activate     # Windows
 python3 -m pip install .[train]
 ```
 
+## Data Configuration
+Before training the model, you need to configure the data path to point to your local data storage.
+
+### Data Path Configuration
+Data paths can be configured in two ways:
+
+1. **Edit the specific dataset configuration file**:
+   Each dataset has its own configuration file in `src/configs/datamodule/` directory. You can modify the `data_dir` parameter in the corresponding YAML file:
+   
+   ```bash
+   # For OISSTv2 dataset
+   nano src/configs/datamodule/oisst.yaml
+   # Uncomment and modify the data_dir line
+   data_dir: "/path/to/your/oisstv2/data"
+   
+   # For SSHG dataset
+   nano src/configs/datamodule/zos.yaml
+   # Uncomment and modify the data_dir line
+   data_dir: "/path/to/your/zos/data"
+   
+   # For physical systems dataset
+   nano src/configs/datamodule/physical_systems.yaml
+   # Uncomment and modify the data_dir line
+   data_dir: "/path/to/your/physical-systems/data"
+   ```
+
+2. **Use command-line override**:
+   ```bash
+   # Specify data path when running training command
+   python run.py experiment=oisst_pacific_interpolation datamodule.data_dir="/path/to/your/data"
+   ```
+
+### Default Data Path
+By default, data paths are inherited from `src/configs/datamodule/_base_data_config.yaml`, which sets the default path to `/root/autodl-tmp/oisstv2`.
+
+### Data Placement
+You can place your data in any directory structure, as long as you correctly set the `data_dir` parameter in the corresponding dataset configuration file. The data modules will directly use the path specified in `data_dir` to locate the data files.
+
+Each dataset requires its own configuration in the corresponding YAML file under `src/configs/datamodule/`.
+
+### Boxes Configuration
+For datasets that are divided into geographical subregions (like OISSTv2), you can specify which subregions (boxes) to use for training, validation, and prediction. Boxes are geographical subregions of the ocean divided into regular grids. Each box corresponds to a separate data file named.
+#### How to Configure Boxes
+Boxes are configured in the experiment configuration files. You can set the boxes in the following files:
+`src/configs/experiment/oisst_pacific.yaml`
+`src/configs/experiment/thedao_deepth0409.yaml`
+`src/configs/experiment/zos.yaml`
+You can add new data by creating a new experiment configuration file following the same format. For example, to add a new dataset with specific boxes.
+
 ## Model Training
 KFTD training is divided into two stages: first train the Interpolator network, then train the Forecaster network. The commands below cover all supported ocean datasets and can be run directly by copying.
 
